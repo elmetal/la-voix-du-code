@@ -55,7 +55,9 @@ private enum PublishedScriptPaths {
 struct Blog: Site {
     var name = "La voix du code"
 //    var titleSuffix = " – My Awesome Site"
-    var url = URL(static: "https://elmetal.github.io/la-voix-du-code/")
+    var language = Language.japanese
+    // No trailing slash: Ignite appends "/path" to this when generating sitemap.xml and robots.txt.
+    var url = URL(static: "https://elmetal.github.io/la-voix-du-code")
     var builtInIconsEnabled = true
 
     var author = "elmetal"
