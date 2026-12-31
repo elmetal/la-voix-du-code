@@ -16,14 +16,50 @@ struct FootnoteArticleRenderer: ArticleRenderer {
             definitions: processed.definitions
         )
 
+        // Ignite removes the first heading whatever its level, so the title is removed here instead.
         let parser = MarkdownToHTML(
             markdown: markdownWithReferences,
-            removeTitleFromBody: removeTitleFromBody
+            removeTitleFromBody: false
         )
 
         title = parser.title
         description = parser.description
-        body = parser.body + Self.renderFootnotes(processed.definitions)
+
+        let articleBody = removeTitleFromBody
+            ? Self.removeTitle(parser.title, from: parser.body)
+            : parser.body
+
+        let html = Self.escapeCode(in: articleBody + Self.renderFootnotes(processed.definitions))
+        body = Self.makeTablesResponsive(in: html)
+    }
+
+    /// Removes the title only when it was written as a level 1 heading.
+    private static func removeTitle(_ title: String, from html: String) -> String {
+        guard title.isEmpty == false, let range = html.range(of: "<h1>\(title)</h1>") else {
+            return html
+        }
+
+        return html.replacingCharacters(in: range, with: "")
+    }
+
+    /// Escapes the contents of code elements, which Ignite outputs as is.
+    /// Without this, browsers treat Swift generics such as `<State>` as HTML tags.
+    private static func escapeCode(in html: String) -> String {
+        html.replacing(#/(<code(?: class="[^"]*")?>)(.*?)(<\/code>)/#.dotMatchesNewlines()) { match in
+            let code = match.2
+                .replacingOccurrences(of: "&", with: "&amp;")
+                .replacingOccurrences(of: "<", with: "&lt;")
+                .replacingOccurrences(of: ">", with: "&gt;")
+
+            return "\(match.1)\(code)\(match.3)"
+        }
+    }
+
+    /// Lets wide tables scroll by themselves instead of widening the whole page.
+    private static func makeTablesResponsive(in html: String) -> String {
+        html.replacing(#/<table class="table">.*?<\/table>/#.dotMatchesNewlines()) { match in
+            #"<div class="table-responsive">\#(match.0)</div>"#
+        }
     }
 
     private static func extractFootnotes(from markdown: String) -> (markdown: String, definitions: [FootnoteDefinition]) {
