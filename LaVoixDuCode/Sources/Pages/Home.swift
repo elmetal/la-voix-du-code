@@ -12,7 +12,7 @@ struct Home: StaticPage {
             Text("Latest posts").font(.title1)
             ForEach(articles.all.prefix(upTo: 5)) { article in
                 HStack {
-                    Text(article.date.formatted(Date.FormatStyle().year(.defaultDigits).month(.twoDigits).day(.twoDigits).locale(Locale(identifier: "ja_JP"))))
+                    Text(article.formattedDate)
                         .class("font-monospace")
                     Text {
                         Link(article.title, target: site.sitePath(article.path))

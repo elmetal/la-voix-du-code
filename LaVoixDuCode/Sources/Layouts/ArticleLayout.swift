@@ -10,6 +10,7 @@ import Ignite
 
 struct BlogArticle: ArticlePage {
     @Environment(\.articles) private var articles
+    @Environment(\.site) private var site
 
     var body: some HTML {
         Text(article.title).font(.title1).padding(.vertical, 10)
@@ -17,9 +18,22 @@ struct BlogArticle: ArticlePage {
             Image(image, description: article.imageDescription)
                 .resizable().cornerRadius(16).frame(maxHeight: 320)
         }
+        Text(Time(article.formattedDate, dateTime: article.date))
+            .class("font-monospace", "mb-0")
+            .foregroundStyle(.secondary)
         if let tags = article.tags {
-            Text("Tags: " + tags.joined(separator: ", "))
-                .foregroundStyle(.secondary)
+            Text {
+                for (index, tag) in tags.enumerated() {
+                    Span {
+                        index == 0 ? "Tags: " : ", "
+                        // text-reset keeps the color of the surrounding text.
+                        Link(tag, target: site.sitePath("tags/\(tag.convertedToSlug())"))
+                            .relationship(.tag)
+                            .class("text-reset")
+                    }
+                }
+            }
+            .foregroundStyle(.secondary)
         }
         Divider()
         RawHTML(article.text)
