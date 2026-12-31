@@ -13,5 +13,8 @@ let package = Package(
         .executableTarget(
             name: "LaVoixDuCode",
             dependencies: ["Ignite"]),
+        .testTarget(
+            name: "LaVoixDuCodeTests",
+            dependencies: ["LaVoixDuCode"]),
     ]
 )
