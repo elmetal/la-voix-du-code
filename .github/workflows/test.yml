@@ -2,6 +2,12 @@ name: Test
 
 on:
   pull_request:
+    # Tests do not depend on articles, so skip pull requests that only update content.
+    paths:
+      - LaVoixDuCode/Sources/**
+      - LaVoixDuCode/Tests/**
+      - LaVoixDuCode/Package.*
+      - .github/workflows/test.yml
   workflow_call:
 
 permissions:
