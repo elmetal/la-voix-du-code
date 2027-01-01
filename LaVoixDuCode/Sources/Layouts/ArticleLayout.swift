@@ -27,7 +27,7 @@ struct BlogArticle: ArticlePage {
                     Span {
                         index == 0 ? "Tags: " : ", "
                         // text-reset keeps the color of the surrounding text.
-                        Link(tag, target: site.sitePath("tags/\(tag.convertedToSlug())"))
+                        Link(tag, target: site.sitePath(tagPath(tag)))
                             .relationship(.tag)
                             .class("text-reset")
                     }

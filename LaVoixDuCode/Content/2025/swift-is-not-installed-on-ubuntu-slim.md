@@ -4,7 +4,7 @@ date: 2025-11-10
 description: 
 tags: Swift, Blog, GitHub Actions
 layout: BlogArticle
-path: swift-is-not-installd-on-ubuntu-slim
+path: swift-is-not-installed-on-ubuntu-slim
 ---
 
 # ubuntu-slimにSwiftが入っていなかった

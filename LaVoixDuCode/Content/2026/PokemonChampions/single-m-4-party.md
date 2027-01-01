@@ -4,7 +4,7 @@ date: 2026-08-13
 description:
 tags: Pokemon Champions
 layout: BlogArticle
-path: pokemon-champions-single-m-4-party.md
+path: pokemon-champions-single-m-4-party
 prettifyHTML: false
 ---
 
