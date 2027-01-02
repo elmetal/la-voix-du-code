@@ -65,6 +65,7 @@ struct Blog: Site {
     var author = "elmetal"
 
     var homePage = Home()
+    var errorPage = NotFound()
     var layout = MainLayout()
     var articlePages: [any ArticlePage] { BlogArticle() }
     var staticPages: [any StaticPage] {

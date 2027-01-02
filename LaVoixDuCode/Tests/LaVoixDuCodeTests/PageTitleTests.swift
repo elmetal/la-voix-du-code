@@ -15,6 +15,12 @@ struct PageTitleTests {
     }
 
     @Test
+    func notFoundPageHasTitleAndDescription() {
+        #expect(Blog().errorPage.title == "ページが見つかりません")
+        #expect(Blog().errorPage.description.isEmpty == false)
+    }
+
+    @Test
     func suffixIsRemovedOnlyWhenTitleIsSiteName() {
         let home = "<title>La voix du code | La voix du code</title>"
         let article = "<title>Swift | La voix du code</title>"
