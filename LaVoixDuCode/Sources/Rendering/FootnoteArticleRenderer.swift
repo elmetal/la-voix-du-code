@@ -30,8 +30,10 @@ struct FootnoteArticleRenderer: ArticleRenderer {
             : parser.body
 
         let rendered = Self.renderFootnoteReferences(in: articleBody, definitions: processed.definitions)
-        let html = Self.escapeCode(in: rendered.html + Self.renderFootnotes(rendered.footnotes))
-        body = Self.makeTablesResponsive(in: html)
+        // Code is escaped first so that headings inside it aren't mistaken for real ones.
+        let html = ArticleHeading.addIDs(to: Self.escapeCode(in: rendered.html))
+            + Self.escapeCode(in: Self.renderFootnotes(rendered.footnotes))
+        body = Self.styleBlockquotes(in: Self.makeTablesResponsive(in: html))
     }
 
     /// Removes the title only when it was written as a level 1 heading.
@@ -61,6 +63,16 @@ struct FootnoteArticleRenderer: ArticleRenderer {
         html.replacing(#/<table class="table">.*?<\/table>/#.dotMatchesNewlines()) { match in
             #"<div class="table-responsive">\#(match.0)</div>"#
         }
+    }
+
+    /// Indents quotes and draws a line beside them, as Bootstrap shows them like any other paragraph.
+    private static func styleBlockquotes(in html: String) -> String {
+        html
+            .replacing("<blockquote>", with: #"<blockquote class="border-start border-3 ps-3">"#)
+            // Without this, the line would extend below the last paragraph.
+            .replacing(#/<p>((?:(?!<\/?p>).)*)<\/p><\/blockquote>/#.dotMatchesNewlines()) { match in
+                #"<p class="mb-0">\#(match.1)</p></blockquote>"#
+            }
     }
 
     private static func extractFootnotes(from markdown: String) -> (markdown: String, definitions: [FootnoteDefinition]) {

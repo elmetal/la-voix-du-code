@@ -36,6 +36,10 @@ struct BlogArticle: ArticlePage {
             .foregroundStyle(.secondary)
         }
         Divider()
+        // Added here rather than to the article's text, which is also the content of the RSS feed.
+        if let tableOfContents = TableOfContents(articleHTML: article.text) {
+            RawHTML(tableOfContents.html)
+        }
         RawHTML(article.text)
         ArticlePager(
             previousArticle: previousArticle,
