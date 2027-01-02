@@ -1,0 +1,16 @@
+name: Label pull requests
+
+# GitHub blocks `pull_request_target` in public repositories by default, so this uses `pull_request`.
+# Its token is read-only for forks, hence the condition on the job.
+on:
+  pull_request:
+
+jobs:
+  label:
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-slim
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/labeler@v7
