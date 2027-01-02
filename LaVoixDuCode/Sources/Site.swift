@@ -64,6 +64,10 @@ struct Blog: Site {
 
     var author = "elmetal"
 
+    /// Describes the blog in the RSS feed.
+    var description: String? { homePage.description }
+    var feedConfiguration = FeedConfiguration(mode: .full, contentCount: 20)
+
     var homePage = Home()
     var errorPage = NotFound()
     var layout = MainLayout()

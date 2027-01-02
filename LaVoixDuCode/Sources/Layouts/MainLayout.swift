@@ -22,6 +22,7 @@ private struct SiteNavigation: HTML {
             Link(Label("GitHub", systemImage: "github"), target: "https://github.com/elmetal/la-voix-du-code")
                 .target(.blank)
                 .relationship(.external, .noOpener)
+            Link(Label("RSS", systemImage: "rss"), target: site.sitePath("feed.rss"))
         }
         .navigationItemAlignment(.trailing)
         .padding(.bottom, .large)
