@@ -8,6 +8,8 @@ struct MainLayout: Layout {
             content
             IgniteFooter()
         }
+        // 45 characters per line, plus the container's padding of 0.75rem on each side.
+        .customAttribute(name: "style", value: "max-width: 46.5rem")
     }
 }
 
