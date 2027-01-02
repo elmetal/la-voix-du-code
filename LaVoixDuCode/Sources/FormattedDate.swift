@@ -4,8 +4,18 @@ import Ignite
 extension Date {
     /// The year of a front matter date, in GMT like `formattedDate`.
     var publishedYear: Int {
+        year(in: .gmt)
+    }
+
+    /// The year for the copyright notice, in Japan time.
+    /// It comes from the time of the build, so it must not depend on the settings of the build machine.
+    var copyrightYear: Int {
+        year(in: TimeZone(identifier: "Asia/Tokyo")!)
+    }
+
+    private func year(in timeZone: TimeZone) -> Int {
         var calendar = Calendar(identifier: .gregorian)
-        calendar.timeZone = .gmt
+        calendar.timeZone = timeZone
         return calendar.component(.year, from: self)
     }
 }
