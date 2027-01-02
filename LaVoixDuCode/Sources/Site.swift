@@ -11,6 +11,7 @@ struct IgniteWebsite {
             // Work around Ignite's subsite script paths until Script uses assetPath().
             try PublishedScriptPaths.fix(in: "Build", basePath: site.url.path)
             try PublishedHomeTitle.fix(in: "Build", siteName: site.name, titleSuffix: site.titleSuffix)
+            try PublishedSwiftGrammar.fix(in: "Build")
         } catch {
             print(error.localizedDescription)
         }
@@ -61,6 +62,9 @@ struct Blog: Site {
     var language = Language.japanese
     var url = URL(static: "https://elmetal.github.io/la-voix-du-code")
     var builtInIconsEnabled = true
+    var lightTheme: (any Theme)? = LightTheme()
+    var darkTheme: (any Theme)? = DarkTheme()
+    var syntaxHighlighterConfiguration = SyntaxHighlighterConfiguration(languages: [.swift])
 
     var author = "elmetal"
 

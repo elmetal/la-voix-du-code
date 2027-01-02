@@ -3,6 +3,9 @@ import Ignite
 
 struct MainLayout: Layout {
     var body: some Document {
+        Head {
+            MetaLink(href: "/css/code.css", rel: .stylesheet)
+        }
         Body {
             SiteNavigation()
             content
