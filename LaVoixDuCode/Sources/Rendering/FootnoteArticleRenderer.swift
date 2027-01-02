@@ -30,7 +30,9 @@ struct FootnoteArticleRenderer: ArticleRenderer {
             : parser.body
 
         let rendered = Self.renderFootnoteReferences(in: articleBody, definitions: processed.definitions)
-        let html = Self.escapeCode(in: rendered.html + Self.renderFootnotes(rendered.footnotes))
+        // Code is escaped first so that headings inside it aren't mistaken for real ones.
+        let html = ArticleHeading.addIDs(to: Self.escapeCode(in: rendered.html))
+            + Self.escapeCode(in: Self.renderFootnotes(rendered.footnotes))
         body = Self.styleBlockquotes(in: Self.makeTablesResponsive(in: html))
     }
 
