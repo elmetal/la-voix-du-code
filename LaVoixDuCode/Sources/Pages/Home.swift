@@ -2,7 +2,8 @@ import Foundation
 import Ignite
 
 struct Home: StaticPage {
-    var title = "Home"
+    var title = "La voix du code"
+    var description = "elmetalのブログです。Swiftやアプリ開発、ゲームのことなどを書いています。"
     
     @Environment(\.articles) private var articles
     @Environment(\.site) private var site

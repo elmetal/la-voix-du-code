@@ -10,6 +10,7 @@ struct IgniteWebsite {
             try await site.publish()
             // Work around Ignite's subsite script paths until Script uses assetPath().
             try PublishedScriptPaths.fix(in: "Build", basePath: site.url.path)
+            try PublishedHomeTitle.fix(in: "Build", siteName: site.name, titleSuffix: site.titleSuffix)
         } catch {
             print(error.localizedDescription)
         }
@@ -56,7 +57,7 @@ struct Blog: Site {
     @Environment(\.articles) private var articles
 
     var name = "La voix du code"
-//    var titleSuffix = " – My Awesome Site"
+    var titleSuffix = " | La voix du code"
     var language = Language.japanese
     var url = URL(static: "https://elmetal.github.io/la-voix-du-code")
     var builtInIconsEnabled = true
