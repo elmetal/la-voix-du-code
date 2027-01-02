@@ -9,9 +9,10 @@ struct PageTitleTests {
     }
 
     @Test
-    func tagPagesHaveDistinctTitles() {
-        #expect(Tags(tag: "Swift").title == "Swiftの記事")
-        #expect(Tags(tag: nil).title == "すべての記事")
+    func listPagesHaveDistinctTitles() {
+        #expect(TaggedPosts(tag: "Swift").title == "Swiftの記事")
+        #expect(Tags().title == "タグの一覧")
+        #expect(AllPosts().title == "すべての記事")
     }
 
     @Test

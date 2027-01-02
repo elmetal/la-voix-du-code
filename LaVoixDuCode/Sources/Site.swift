@@ -69,9 +69,10 @@ struct Blog: Site {
     var layout = MainLayout()
     var articlePages: [any ArticlePage] { BlogArticle() }
     var staticPages: [any StaticPage] {
-        Tags(tag: nil)
+        AllPosts()
+        Tags()
         for tag in articles.allTags {
-            Tags(tag: tag)
+            TaggedPosts(tag: tag)
         }
     }
     var articleRenderer: FootnoteArticleRenderer.Type { FootnoteArticleRenderer.self }

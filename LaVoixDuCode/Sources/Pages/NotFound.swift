@@ -14,7 +14,7 @@ struct NotFound: ErrorPage {
             Text("お探しのページは、URLが変更されたか、削除された可能性があります。")
             List {
                 Link("Homeへ戻る", target: site.sitePath(""))
-                Link("すべての記事から探す", target: site.sitePath("tags"))
+                Link("すべての記事から探す", target: site.sitePath("posts"))
             }
         }
         .padding(.vertical, .large)

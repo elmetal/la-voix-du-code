@@ -11,15 +11,8 @@ struct Home: StaticPage {
     var body: some HTML {
         Section {
             Text("Latest posts").font(.title1)
-            ForEach(articles.all.prefix(upTo: 5)) { article in
-                HStack {
-                    Text(article.formattedDate)
-                        .class("font-monospace")
-                    Text {
-                        Link(article.title, target: site.sitePath(article.path))
-                    }
-                }
-            }
+            PostList(articles: Array(articles.all.prefix(5)))
+            Link("すべての記事を見る", target: site.sitePath("posts"))
         }
         .padding(.vertical, .large)
     }
