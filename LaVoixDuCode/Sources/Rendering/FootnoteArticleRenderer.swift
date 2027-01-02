@@ -11,25 +11,26 @@ struct FootnoteArticleRenderer: ArticleRenderer {
         self.removeTitleFromBody = removeTitleFromBody
 
         let processed = Self.extractFootnotes(from: markdown)
-        let markdownWithReferences = Self.renderFootnoteReferences(
+        let markdownWithMarkers = Self.markFootnoteReferences(
             in: processed.markdown,
             definitions: processed.definitions
         )
 
         // Ignite removes the first heading whatever its level, so the title is removed here instead.
         let parser = MarkdownToHTML(
-            markdown: markdownWithReferences,
+            markdown: markdownWithMarkers,
             removeTitleFromBody: false
         )
 
-        title = parser.title
-        description = parser.description
+        title = Self.removeMarkers(from: parser.title)
+        description = Self.removeMarkers(from: parser.description)
 
         let articleBody = removeTitleFromBody
             ? Self.removeTitle(parser.title, from: parser.body)
             : parser.body
 
-        let html = Self.escapeCode(in: articleBody + Self.renderFootnotes(processed.definitions))
+        let rendered = Self.renderFootnoteReferences(in: articleBody, definitions: processed.definitions)
+        let html = Self.escapeCode(in: rendered.html + Self.renderFootnotes(rendered.footnotes))
         body = Self.makeTablesResponsive(in: html)
     }
 
@@ -66,9 +67,17 @@ struct FootnoteArticleRenderer: ArticleRenderer {
         var bodyLines: [String] = []
         var definitions: [FootnoteDefinition] = []
         var currentDefinition: FootnoteDefinition?
+        var openFence: Substring?
 
         for line in markdown.split(separator: "\n", omittingEmptySubsequences: false).map(String.init) {
-            if let match = line.firstMatch(of: #/^\[\^([A-Za-z0-9_-]+)\]:\s?(.*)$/#) {
+            if let fence = openFence {
+                // Lines in a fenced code block are never definitions.
+                if let match = line.firstMatch(of: #/^ {0,3}(`{3,}|~{3,})\s*$/#), match.1.hasPrefix(fence) {
+                    openFence = nil
+                }
+
+                bodyLines.append(line)
+            } else if let match = line.firstMatch(of: #/^\[\^([A-Za-z0-9_-]+)\]:\s?(.*)$/#) {
                 if let currentDefinition {
                     definitions.append(currentDefinition)
                 }
@@ -86,6 +95,7 @@ struct FootnoteArticleRenderer: ArticleRenderer {
                     currentDefinition = nil
                 }
 
+                openFence = line.firstMatch(of: #/^ {0,3}(`{3,}(?=[^`]*$)|~{3,})/#)?.1
                 bodyLines.append(line)
             }
         }
@@ -97,38 +107,91 @@ struct FootnoteArticleRenderer: ArticleRenderer {
         return (bodyLines.joined(separator: "\n"), definitions)
     }
 
-    private static func renderFootnoteReferences(
+    /// Replaces references with markers that pass through the Markdown parser untouched.
+    ///
+    /// Whether a reference is inside code is only known once the Markdown has been parsed,
+    /// so `renderFootnoteReferences` decides what to do with each marker.
+    private static func markFootnoteReferences(
         in markdown: String,
         definitions: [FootnoteDefinition]
     ) -> String {
-        var footnoteNumbers: [String: Int] = [:]
-
-        for (index, definition) in definitions.enumerated() {
-            footnoteNumbers[definition.id] = index + 1
-        }
+        let ids = Set(definitions.map(\.id))
 
         return markdown.replacing(#/\[\^([A-Za-z0-9_-]+)\]/#) { match in
-            let id = String(match.1)
-
-            guard let number = footnoteNumbers[id] else {
-                return String(match.0)
-            }
-
-            return "<sub id=\"fnref-\(id)\"><a href=\"#fn-\(id)\">\(number)</a></sub>"
+            ids.contains(String(match.1)) ? "\u{E000}\(match.1)\u{E001}" : String(match.0)
         }
     }
 
-    private static func renderFootnotes(_ definitions: [FootnoteDefinition]) -> String {
-        guard definitions.isEmpty == false else {
+    private static func removeMarkers(from text: String) -> String {
+        text.replacing(#/\u{E000}[A-Za-z0-9_-]+\u{E001}/#, with: "")
+    }
+
+    /// Turns markers into links, numbering the footnotes in the order they are first referenced.
+    private static func renderFootnoteReferences(
+        in html: String,
+        definitions: [FootnoteDefinition]
+    ) -> (html: String, footnotes: [Footnote]) {
+        var footnotes: [Footnote] = []
+
+        // Code and tags are matched first so that markers inside them aren't turned into links.
+        let pattern = #/(<code\b[^>]*>.*?<\/code>)|(<\/?[A-Za-z][^>]*>)|\u{E000}([A-Za-z0-9_-]+)\u{E001}/#
+            .dotMatchesNewlines()
+
+        let renderedHTML = html.replacing(pattern) { match in
+            if let code = match.1 {
+                return code.replacing(#/\u{E000}([A-Za-z0-9_-]+)\u{E001}/#) { "[^\($0.1)]" }
+            }
+
+            if let tag = match.2 {
+                return Substring(removeMarkers(from: String(tag)))
+            }
+
+            guard let id = match.3, let definition = definitions.first(where: { $0.id == id }) else {
+                return match.0
+            }
+
+            let index = footnotes.firstIndex { $0.definition.id == id } ?? footnotes.endIndex
+            if index == footnotes.endIndex {
+                footnotes.append(Footnote(definition: definition))
+            }
+            footnotes[index].referenceCount += 1
+
+            let number = index + 1
+            let referenceID = footnotes[index].referenceID(footnotes[index].referenceCount)
+            return ##"<sup id="\##(referenceID)"><a href="#fn-\##(id)" aria-label="脚注\##(number)">\##(number)</a></sup>"##
+        }
+
+        // Keep footnotes that are never referenced, rather than silently dropping their text.
+        let referencedIDs = Set(footnotes.map(\.definition.id))
+        let unreferenced = definitions.filter { referencedIDs.contains($0.id) == false }
+
+        return (renderedHTML, footnotes + unreferenced.map { Footnote(definition: $0) })
+    }
+
+    private static func renderFootnotes(_ footnotes: [Footnote]) -> String {
+        guard footnotes.isEmpty == false else {
             return ""
         }
 
-        let items = definitions.map { definition in
-            let html = renderMarkdownFragment(definition.markdown)
-            return "<li id=\"fn-\(definition.id)\">\(html) <a href=\"#fnref-\(definition.id)\">&#8617;</a></li>"
+        let items = footnotes.enumerated().map { index, footnote in
+            let html = renderMarkdownFragment(footnote.definition.markdown)
+            let backLinks = (0..<footnote.referenceCount).map { offset in
+                renderBackLink(to: footnote, number: index + 1, occurrence: offset + 1)
+            }
+
+            return #"<li id="fn-\#(footnote.definition.id)">\#(([html] + backLinks).joined(separator: " "))</li>"#
         }
 
         return #"<section class="footnotes"><hr /><ol>\#(items.joined())</ol></section>"#
+    }
+
+    private static func renderBackLink(to footnote: Footnote, number: Int, occurrence: Int) -> String {
+        let isOnlyReference = footnote.referenceCount == 1
+        let label = isOnlyReference ? "脚注\(number)の参照元へ戻る" : "脚注\(number)の\(occurrence)番目の参照元へ戻る"
+        let suffix = isOnlyReference ? "" : "<sup>\(occurrence)</sup>"
+
+        // U+FE0E keeps the arrow from being displayed as an emoji.
+        return ##"<a href="#\##(footnote.referenceID(occurrence))" aria-label="\##(label)">&#8617;&#xFE0E;\##(suffix)</a>"##
     }
 
     private static func renderMarkdownFragment(_ markdown: String) -> String {
@@ -146,4 +209,15 @@ struct FootnoteArticleRenderer: ArticleRenderer {
 private struct FootnoteDefinition {
     let id: String
     var markdown: String
+}
+
+private struct Footnote {
+    let definition: FootnoteDefinition
+    var referenceCount = 0
+
+    /// The `id` of the nth reference to this footnote, counting from 1.
+    /// Footnote IDs can't contain a period, so these never collide with each other.
+    func referenceID(_ occurrence: Int) -> String {
+        occurrence == 1 ? "fnref-\(definition.id)" : "fnref-\(definition.id).\(occurrence)"
+    }
 }
