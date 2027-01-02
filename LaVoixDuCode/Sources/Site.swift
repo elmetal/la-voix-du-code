@@ -53,6 +53,8 @@ private enum PublishedScriptPaths {
 }
 
 struct Blog: Site {
+    @Environment(\.articles) private var articles
+
     var name = "La voix du code"
 //    var titleSuffix = " – My Awesome Site"
     var language = Language.japanese
@@ -62,9 +64,14 @@ struct Blog: Site {
     var author = "elmetal"
 
     var homePage = Home()
-    var tagPage = Tags()
     var layout = MainLayout()
     var articlePages: [any ArticlePage] { BlogArticle() }
+    var staticPages: [any StaticPage] {
+        Tags(tag: nil)
+        for tag in articles.allTags {
+            Tags(tag: tag)
+        }
+    }
     var articleRenderer: FootnoteArticleRenderer.Type { FootnoteArticleRenderer.self }
     var prettifyHTML = false
 }

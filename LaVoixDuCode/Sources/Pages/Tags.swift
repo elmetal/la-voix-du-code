@@ -9,16 +9,30 @@
 import Foundation
 import Ignite
 
-struct Tags: TagPage {
+/// Lists the articles with a tag, or every article if `tag` is nil.
+///
+/// This is a `StaticPage` because the path of a `TagPage` can't be customized.
+struct Tags: StaticPage {
+    @Environment(\.articles) private var articles
     @Environment(\.site) private var site
 
+    let tag: String?
+
+    var title = "Tags"
+    var description = "Tags"
+    var path: String { tag.map(tagPath) ?? "tags" }
+
+    private var taggedArticles: [Article] {
+        tag.map(articles.tagged) ?? articles.all
+    }
+
     var body: some HTML {
-        Text(tag is AllTagsCategory ? "All posts" : tag.name)
+        Text(tag ?? "All posts")
             .font(.title1)
 
         Section {
             VStack(alignment: .leading) {
-                ForEach(tag.articles) { article in
+                ForEach(taggedArticles) { article in
                     HStack {
                         Text(article.formattedDate)
                             .class("font-monospace")
