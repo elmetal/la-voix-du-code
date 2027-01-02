@@ -1,0 +1,25 @@
+article:
+  - changed-files:
+      - any-glob-to-any-file:
+          - LaVoixDuCode/Content/**
+          - LaVoixDuCode/Assets/images/**
+
+site:
+  - changed-files:
+      - any-glob-to-any-file: LaVoixDuCode/Sources/**
+
+ci:
+  - changed-files:
+      - any-glob-to-any-file: .github/**
+
+# Package.swift also changes for reasons other than dependencies, such as adding a target.
+dependencies:
+  - changed-files:
+      - any-glob-to-any-file: LaVoixDuCode/Package.resolved
+
+documentation:
+  - changed-files:
+      - any-glob-to-any-file: '**/README.md'
+
+bug:
+  - head-branch: '^fix[-/]'
