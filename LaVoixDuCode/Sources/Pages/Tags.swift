@@ -18,8 +18,10 @@ struct Tags: StaticPage {
 
     let tag: String?
 
-    var title = "Tags"
-    var description = "Tags"
+    var title: String { tag.map { "\($0)の記事" } ?? "すべての記事" }
+    var description: String {
+        tag.map { "\($0)タグの付いた記事の一覧です。" } ?? "すべての記事の一覧です。"
+    }
     var path: String { tag.map(tagPath) ?? "tags" }
 
     private var taggedArticles: [Article] {
