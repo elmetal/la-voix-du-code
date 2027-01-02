@@ -6,6 +6,7 @@
 //  
 //
 
+import Foundation
 import Ignite
 
 struct BlogArticle: ArticlePage {
@@ -106,7 +107,7 @@ private struct ArticlePager: HTML {
 struct Footer: HTML {
     var body: some HTML {
         Divider()
-        Text("© \(Date().formatted(.dateTime.year())) La voix du code")
+        Text("© \(Date().copyrightYear) La voix du code")
             .foregroundStyle(.tertiary)
             .padding(.top, 40)
     }
